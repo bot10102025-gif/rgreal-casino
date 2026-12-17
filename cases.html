@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>RGReal Belbet — Сокровищница и Слоты</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+    body {
+      min-height: 100vh; color: #fff; padding-bottom: 88px; overflow-x: hidden;
+      background: linear-gradient(-45deg, #14052e, #3b096c, #111d4a, #590d42, #1f0847);
+      background-size: 400% 400%;
+      animation: belbetGlow 12s ease infinite;
+    }
+    @keyframes belbetGlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    header {
+      background: rgba(18, 7, 43, 0.9); backdrop-filter: blur(18px);
+      padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+      border-bottom: 2px solid #ffd700; position: sticky; top: 0; z-index: 100;
+      box-shadow: 0 4px 25px rgba(255, 215, 0, 0.25);
+    }
+    .logo { font-size: 21px; font-weight: 900; color: #ffd700; text-shadow: 0 0 14px rgba(255, 215, 0, 0.7); }
+    .logo span { color: #ff2e93; }
+    .bal-pill {
+      background: linear-gradient(90deg, #240e52, #43146e); border: 1.5px solid #ffd700;
+      padding: 7px 13px; border-radius: 14px; font-weight: 900; color: #4ade80; font-size: 14px;
+    }
+    main { max-width: 480px; margin: 0 auto; padding: 14px; }
+    .card {
+      background: linear-gradient(160deg, rgba(31, 13, 69, 0.88), rgba(18, 8, 44, 0.92));
+      backdrop-filter: blur(18px); border: 1.5px solid rgba(255, 215, 0, 0.35);
+      border-radius: 24px; padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55);
+    }
+    .graf-hero {
+      background: linear-gradient(135deg, rgba(255, 215, 0, 0.26), rgba(255, 46, 147, 0.3));
+      border: 2px solid #ffd700; box-shadow: 0 0 30px rgba(255, 215, 0, 0.35); text-align: center;
+    }
+    .badge-gold {
+      background: linear-gradient(90deg, #ffd700, #ff9900); color: #120529; font-size: 11px;
+      font-weight: 900; padding: 4px 10px; border-radius: 8px; display: inline-block; margin-bottom: 8px;
+    }
+    .art-banner {
+      width: 100%; height: 115px; border-radius: 16px; overflow: hidden; margin-bottom: 10px;
+      border: 1.5px solid rgba(255, 215, 0, 0.5); box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    }
+    .art-banner svg { width: 100%; height: 100%; display: block; }
+    input {
+      width: 100%; padding: 12px; border-radius: 12px; border: 1.5px solid #ffd700;
+      background: rgba(10, 4, 26, 0.92); color: #fff; font-size: 15px; font-weight: 800; outline: none;
+    }
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 14px;
+      background: linear-gradient(90deg, #ffd700, #ff7b00); color: #120529;
+      font-size: 14px; font-weight: 900; text-transform: uppercase; cursor: pointer;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-pink { background: linear-gradient(90deg, #ff2e93, #9d00ff); color: #fff; }
+    .bet-row { display: flex; gap: 6px; margin: 8px 0 10px; align-items: center; }
+    .bet-row input { margin: 0; text-align: center; }
+    .chip-btn {
+      padding: 12px 10px; border-radius: 12px; border: 1.5px solid #ffd700;
+      background: #240e52; color: #ffd700; font-weight: 900; font-size: 12px; cursor: pointer; flex-shrink: 0;
+    }
+    .reels { display: flex; justify-content: center; gap: 10px; margin: 12px 0; }
+    .reel {
+      width: 84px; height: 84px; background: #0d0521; border: 2px solid #ffd700;
+      border-radius: 16px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      box-shadow: inset 0 0 14px rgba(0,0,0,0.8);
+    }
+    .boxes-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .box-tile {
+      background: linear-gradient(160deg, rgba(35, 15, 77, 0.9), rgba(18, 8, 44, 0.95));
+      border: 1.5px solid rgba(255, 215, 0, 0.3); border-radius: 18px; overflow: hidden;
+      text-align: center; cursor: pointer; transition: 0.2s; padding-bottom: 12px;
+    }
+    .box-tile:active { transform: scale(0.96); border-color: #ffd700; }
+    .box-thumb { width: 100%; height: 95px; display: block; border-bottom: 1px solid rgba(255,215,0,0.25); }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(7, 3, 20, 0.95);
+      z-index: 300; padding: 14px; align-items: center; justify-content: center; overflow-y: auto;
+    }
+    .modal-card {
+      background: linear-gradient(160deg, #1d0c42, #110629); border: 2px solid #ffd700;
+      border-radius: 24px; padding: 16px; width: 100%; max-width: 440px; text-align: center;
+      box-shadow: 0 0 40px rgba(255, 215, 0, 0.3);
+    }
+    .tape-box {
+      position: relative; width: 100%; height: 132px; background: #090317;
+      border-radius: 14px; overflow: hidden; border: 2px solid #48248f; margin: 10px 0;
+    }
+    .tape-pin { position: absolute; top: 0; bottom: 0; left: 50%; width: 3px; background: #ffd700; z-index: 10; box-shadow: 0 0 12px #ffd700; }
+    .tape-track { display: flex; height: 100%; align-items: center; }
+    .prize-card {
+      min-width: 112px; height: 112px; margin: 0 4px; background: #1e0f45;
+      border-radius: 12px; display: flex; flex-direction: column; align-items: center;
+      justify-content: center; border-bottom: 4px solid #ffd700; padding: 6px;
+    }
+    .nav-bar {
+      position: fixed; bottom: 0; left: 0; right: 0; height: 74px;
+      background: rgba(16, 6, 38, 0.96); backdrop-filter: blur(18px);
+      border-top: 2px solid #ffd700; display: flex; justify-content: space-around; align-items: center; z-index: 200;
+    }
+    .nav-link { text-decoration: none; color: #94a3b8; display: flex; flex-direction: column; align-items: center; font-size: 11px; font-weight: 800; gap: 3px; }
+    .nav-link.active { color: #ffd700; }
+    .nav-ico { font-size: 22px; }
+  </style>
+</head>
+<body>
+<audio id="bgMusic" loop preload="auto" src="https://pixabay.com"></audio>
+<header>
+  <div class="logo">RGReal <span>BELBET</span></div>
+  <div class="bal-pill">💵 $<span id="balDisplay">0.00</span></div>
+</header>
+<main>
+  <!-- СЕКРЕТНЫЙ БОКС АВТОРА GRAF -->
+  <div class="card graf-hero">
+    <div class="badge-gold">👑 ЭКСКЛЮЗИВНЫЙ СЕЙФ АВТОРА</div>
+    <h2 style="color:#ffd700; font-size:20px; margin-bottom:8px;">ЗОЛОТОЙ БОКС «GRAF»</h2>
+    <div style="width:110px; height:110px; margin:0 auto 10px; border-radius:50%; border:3px solid #ffd700; overflow:hidden; box-shadow:0 0 22px rgba(255,215,0,0.6);">
+      <img src="graf.jpg" onerror="this.onerror=null; this.src='graf.png';" style="width:100%; height:100%; object-fit:cover;" alt="GRAF">
+    </div>
+    <p style="font-size:12px; color:#e2e8f0; margin-bottom:10px;">Множители до <b>x100</b> от твоей ставки! Доступен по постоянному промокоду автора.</p>
+
+    <div id="grafLock">
+      <div style="display:flex; gap:8px;">
+        <input type="text" id="promoCode" placeholder="Введи промокод..." style="text-align:center;">
+        <button class="btn" style="width:auto; padding:0 16px;" onclick="activatePromo()">Активировать</button>
+      </div>
+    </div>
+    <div id="grafOpen" style="display:none;">
+      <button class="btn" onclick="openBox('graf')">🔥 Открыть сейф GRAF</button>
+    </div>
+  </div>
+
+  <!-- СЛОТЫ BELBET ROYAL 777 -->
+  <div class="card" style="text-align:center;">
+    <h2 style="color:#ff2e93; font-size:18px;">🎰 СЛОТЫ «BELBET ROYAL 777»</h2>
+    <div class="reels">
+      <div class="reel" id="r1"></div>
+      <div class="reel" id="r2"></div>
+      <div class="reel" id="r3"></div>
+    </div>
+    <div style="font-size:11px; color:#94a3b8; text-align:left;">Твоя ставка ($):</div>
+    <div class="bet-row">
+      <input type="number" id="slotBetInput" value="10" min="0.5" step="0.5">
+      <button class="chip-btn" onclick="changeBet('slotBetInput', 0.5)">1/2</button>
+      <button class="chip-btn" onclick="changeBet('slotBetInput', 2)">x2</button>
+      <button class="chip-btn" onclick="maxBet('slotBetInput')">MAX</button>
+    </div>
+    <button class="btn btn-pink" id="slotBtn" onclick="playSlots()">🎰 Крутить слоты</button>
+    <div id="slotMsg" style="margin-top:8px; font-weight:900; font-size:14px; min-height:20px;"></div>
+  </div>
+
+  <!-- 6 ТЕМАТИЧЕСКИХ БОКСОВ -->
+  <h2 style="color:#ffd700; font-size:17px; margin-bottom:10px; text-transform:uppercase;">💎 6 Сокровищниц Belbet</h2>
+  <div class="boxes-grid" id="boxesList"></div>
+</main>
+
+<!-- МОДАЛКА ОТКРЫТИЯ БОКСА СО СЦЕНОЙ -->
+<div class="modal-bg" id="boxModal">
+  <div class="modal-card">
+    <h2 id="modalTitle" style="color:#ffd700; font-size:19px; margin-bottom:8px;">Сокровищница</h2>
+    <div class="art-banner" id="modalScene"></div>
+    <div style="font-size:11px; color:#94a3b8; text-align:left;">Введи любую сумму ставки ($):</div>
+    <div class="bet-row">
+      <input type="number" id="boxBetInput" value="50" min="0.5" step="0.5">
+      <button class="chip-btn" onclick="changeBet('boxBetInput', 0.5)">1/2</button>
+      <button class="chip-btn" onclick="changeBet('boxBetInput', 2)">x2</button>
+      <button class="chip-btn" onclick="maxBet('boxBetInput')">MAX</button>
+    </div>
+    <div class="tape-box" id="tapeWrap">
+      <div class="tape-pin"></div>
+      <div class="tape-track" id="tapeTrack"></div>
+    </div>
+    <div id="modalRes" style="font-size:16px; font-weight:900; color:#4ade80; min-height:24px; margin-bottom:10px;"></div>
+    <button class="btn btn-pink" id="spinBoxBtn" onclick="runBoxSpin()">🔥 Крутить рулетку</button>
+    <button class="btn" style="background:#261252; color:#cbd5e1; margin-top:8px;" onclick="closeBox()">Закрыть</button>
+  </div>
+</div>
+
+<nav class="nav-bar">
+  <a href="index.html" class="nav-link"><span class="nav-ico">👤</span>Профиль</a>
+  <a href="cases.html" class="nav-link active"><span class="nav-ico">🎁</span>Боксы и Слоты</a>
+  <a href="games.html" class="nav-link"><span class="nav-ico">🚀</span>Игры</a>
+</nav>
+<script>
+  let actx = null, musicStarted = false;
+  function initAudio() {
+    if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+  }
+  function sfx(freq, type, dur, vol = 0.22) {
+    try {
+      initAudio();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function kickDrum() {
+    try {
+      initAudio();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sine';
+      o.frequency.setValueAtTime(140, actx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(38, actx.currentTime + 0.14);
+      g.gain.setValueAtTime(0.32, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.16);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + 0.16);
+    } catch (e) {}
+  }
+
+  function danceSynth(freq, dur, vol = 0.08) {
+    try {
+      initAudio();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sawtooth';
+      const f = actx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(1400, actx.currentTime);
+      o.frequency.setValueAtTime(freq, actx.currentTime);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(f); f.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function startCasinoMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    const bassLine = new Array(110, 110, 146.8, 146.8, 130.8, 130.8, 164.8, 146.8);
+    const riff = new Array(440, 440, 440, 523.2, 587.3, 587.3, 523.2, 440, 392, 392, 440, 523.2, 440, 0, 440, 0);
+    let beat = 0;
+
+    setInterval(() => {
+      if (beat % 2 === 0) {
+        kickDrum();
+        const bFreq = bassLine.at((beat / 2) % bassLine.length);
+        danceSynth(bFreq, 0.2, 0.09);
+      }
+      const note = riff.at(beat % riff.length);
+      if (note > 0) {
+        danceSynth(note, 0.16, 0.06);
+      }
+      beat++;
+    }, 220);
+  }
+
+  document.addEventListener('click', startCasinoMusic);
+  document.addEventListener('touchstart', startCasinoMusic);
+
+  function getBal() { return Number(localStorage.getItem('bb_bal') || 0); }
+  function setBal(v) {
+    v = Math.round(v * 100) / 100;
+    localStorage.setItem('bb_bal', v);
+    document.getElementById('balDisplay').innerText = v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function getSceneSVG(type) {
+    if (type === 'volcano') {
+      return `<svg viewBox="0 0 360 120" xmlns="http://w3.org">
+        <defs><linearGradient id="skyV" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2b0909"/><stop offset="100%" stop-color="#8a1c0a"/></linearGradient></defs>
+        <rect width="360" height="120" fill="url(#skyV)"/>
+        <polygon points="150,115 215,25 280,115" fill="#1f1212" stroke="#ff5500" stroke-width="2"/>
+        <path d="M205 38 Q215 55 225 38 L235 65 L195 65 Z" fill="#ff7b00"/>
+        <circle cx="95" cy="52" r="11" fill="#facc15"/><path d="M78 50 L112 50 L105 40 L85 40 Z" fill="#92400e"/>
+        <rect x="85" y="64" width="20" height="34" rx="5" fill="#b45309"/>
+        <ellipse cx="145" cy="108" rx="35" ry="12" fill="#fbbf24"/><ellipse cx="290" cy="108" rx="40" ry="13" fill="#f59e0b"/>
+        <rect x="125" y="88" width="26" height="18" rx="3" fill="#d97706" stroke="#fef08a" stroke-width="2"/>
+        <circle cx="155" cy="98" r="5" fill="#fef08a"/><circle cx="275" cy="96" r="6" fill="#fef08a"/><circle cx="305" cy="95" r="5" fill="#fef08a"/>
+      </svg>`;
+    }
+    if (type === 'emerald') {
+      return `<svg viewBox="0 0 360 120" xmlns="http://w3.org">
+        <defs><linearGradient id="bgE" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#042f2e"/><stop offset="100%" stop-color="#065f46"/></linearGradient></defs>
+        <rect width="360" height="120" fill="url(#bgE)"/>
+        <polygon points="180,18 225,52 180,105 135,52" fill="#10b981" stroke="#a7f3d0" stroke-width="3"/>
+        <polygon points="180,28 210,52 180,92 150,52" fill="#34d399"/>
+        <polygon points="90,45 112,65 90,95 68,65" fill="#059669" stroke="#6ee7b7" stroke-width="2"/>
+        <polygon points="270,45 292,65 270,95 248,65" fill="#059669" stroke="#6ee7b7" stroke-width="2"/>
+      </svg>`;
+    }
+    if (type === 'graf') {
+      return `<svg viewBox="0 0 360 120" xmlns="http://w3.org">
+        <defs><linearGradient id="bgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#3b0764"/><stop offset="100%" stop-color="#831843"/></linearGradient></defs>
+        <rect width="360" height="120" fill="url(#bgG)"/>
+        <rect x="115" y="18" width="130" height="84" rx="14" fill="#1e1b4b" stroke="#ffd700" stroke-width="3"/>
+        <circle cx="180" cy="60" r="24" fill="#ffd700" stroke="#fff" stroke-width="2"/>
+        <text x="180" y="66" font-family="Arial" font-weight="900" font-size="14" fill="#120529" text-anchor="middle">GRAF</text>
+        <rect x="55" y="75" width="42" height="22" rx="4" fill="#fbbf24" stroke="#fff"/>
+        <rect x="263" y="75" width="42" height="22" rx="4" fill="#fbbf24" stroke="#fff"/>
+      </svg>`;
+    }
+    if (type === 'diamond') {
+      return `<svg viewBox="0 0 360 120" xmlns="http://w3.org">
+        <rect width="360" height="120" fill="#0c1938"/>
+        <polygon points="150,25 210,25 235,52 180,104 125,52" fill="#38bdf8" stroke="#e0f2fe" stroke-width="3"/>
+        <line x1="125" y1="52" x2="235" y2="52" stroke="#fff" stroke-width="2"/>
+        <circle cx="95" cy="40" r="4" fill="#ffd700"/><circle cx="265" cy="35" r="5" fill="#ffd700"/>
+      </svg>`;
+    }
+    if (type === 'cyber') {
+      return `<svg viewBox="0 0 360 120" xmlns="http://w3.org">
+        <rect width="360" height="120" fill="#1e063b"/>
+        <circle cx="180" cy="60" r="42" fill="none" stroke="#ff2e93" stroke-width="4" stroke-dasharray="12 6"/>
+        <rect x="150" y="38" width="60" height="44" rx="8" fill="#7c3aed" stroke="#ffd700" stroke-width="2"/>
+        <text x="180" y="65" font-family="Arial" font-weight="900" font-size="16" fill="#ffd700" text-anchor="middle">VIP</text>
+      </svg>`;
+    }
+    return `<svg viewBox="0 0 360 120" xmlns="http://w3.org">
+      <rect width="360" height="120" fill="#291505"/>
+      <polygon points="130,90 140,35 162,62 180,25 198,62 220,35 230,90" fill="#ffd700" stroke="#fff" stroke-width="2"/>
+      <rect x="130" y="90" width="100" height="14" rx="4" fill="#d97706"/>
+    </svg>`;
+  }
+  const slotIcons = new Array(
+    { ico: '7️⃣', lbl: 'SEVEN' },
+    { ico: 'BAR', lbl: 'GOLD BAR' },
+    { ico: '💎', lbl: 'CARAT' },
+    { ico: '⌚', lbl: 'ROLEX' },
+    { ico: '💰', lbl: 'VAULT' },
+    { ico: '👑', lbl: 'CROWN' }
+  );
+
+  function setReel(id, item) {
+    const el = document.getElementById(id);
+    if (item.ico === 'BAR') {
+      el.innerHTML = '<div style="background:linear-gradient(90deg,#ffd700,#d97706);color:#120529;font-weight:900;font-size:15px;padding:6px 10px;border-radius:6px;border:1px solid #fff;">GOLD</div><div style="font-size:9px;color:#ffd700;margin-top:4px;font-weight:800;">BAR</div>';
+    } else {
+      el.innerHTML = '<div style="font-size:34px;">' + item.ico + '</div><div style="font-size:9px;color:#ffd700;margin-top:2px;font-weight:800;">' + item.lbl + '</div>';
+    }
+  }
+  setReel('r1', slotIcons.at(0));
+  setReel('r2', slotIcons.at(2));
+  setReel('r3', slotIcons.at(5));
+
+  function changeBet(id, mult) {
+    const el = document.getElementById(id);
+    el.value = Math.max(0.5, Math.round(Number(el.value) * mult * 100) / 100);
+    sfx(520, 'sine', 0.06, 0.15);
+  }
+  function maxBet(id) {
+    const bal = getBal();
+    if (bal >= 0.5) document.getElementById(id).value = bal;
+    sfx(620, 'sine', 0.06, 0.15);
+  }
+
+  function checkPromo() {
+    if (localStorage.getItem('bb_graf') === '1') {
+      document.getElementById('grafLock').style.display = 'none';
+      document.getElementById('grafOpen').style.display = 'block';
+    }
+  }
+  function activatePromo() {
+    const val = document.getElementById('promoCode').value.trim();
+    if (val === '10102009') {
+      localStorage.setItem('bb_graf', '1');
+      sfx(587, 'sine', 0.2, 0.25); setTimeout(() => sfx(880, 'sine', 0.3, 0.25), 120);
+      alert('👑 Промокод 10102009 активирован! Золотой сейф GRAF открыт навсегда.');
+      checkPromo();
+    } else {
+      sfx(140, 'sawtooth', 0.3, 0.25);
+      alert('❌ Неверный промокод!');
+    }
+  }
+
+  let slotBusy = false;
+  function playSlots() {
+    if (slotBusy) return;
+    const bet = Number(document.getElementById('slotBetInput').value);
+    if (bet < 0.5 || bet > getBal()) { alert('Некорректная ставка или мало средств! Пополни в Профиле.'); return; }
+    setBal(getBal() - bet);
+    slotBusy = true;
+    document.getElementById('slotMsg').innerText = '';
+    let step = 0, pick1 = null, pick2 = null, pick3 = null;
+    const timer = setInterval(() => {
+      step++;
+      sfx(340 + step * 20, 'square', 0.04, 0.12);
+      pick1 = slotIcons.at(Math.floor(Math.random() * slotIcons.length));
+      pick2 = slotIcons.at(Math.floor(Math.random() * slotIcons.length));
+      pick3 = slotIcons.at(Math.floor(Math.random() * slotIcons.length));
+      setReel('r1', pick1); setReel('r2', pick2); setReel('r3', pick3);
+      if (step >= 18) {
+        clearInterval(timer);
+        let win = 0;
+        if (pick1.lbl === pick2.lbl && pick2.lbl === pick3.lbl) win = bet * (pick1.lbl === 'SEVEN' ? 25 : 10);
+        else if (pick1.lbl === pick2.lbl || pick2.lbl === pick3.lbl || pick1.lbl === pick3.lbl) win = bet * 2.2;
+        if (win > 0) {
+          setBal(getBal() + win);
+          sfx(720, 'sine', 0.28, 0.28);
+          document.getElementById('slotMsg').style.color = '#4ade80';
+          document.getElementById('slotMsg').innerText = '🎉 Выигрыш: +$' + win.toFixed(2) + '!';
+        } else {
+          document.getElementById('slotMsg').style.color = '#f87171';
+          document.getElementById('slotMsg').innerText = 'Мимо! Попробуй ещё спин.';
+        }
+        slotBusy = false;
+      }
+    }, 65);
+  }
+
+  const boxes = {
+    graf: { name: '👑 Золотой сейф GRAF', scene: 'graf', mults: new Array(1.5, 3, 5, 10, 25, 100) },
+    volcano: { name: '🌋 Вулкан Удачи', scene: 'volcano', mults: new Array(0.4, 0.9, 2, 4, 8, 18) },
+    emerald: { name: '💚 Изумрудный Копи', scene: 'emerald', mults: new Array(0.5, 1.1, 1.8, 3.5, 7, 15) },
+    diamond: { name: '💎 Алмазный Фонд', scene: 'diamond', mults: new Array(0.6, 1.2, 2.5, 5, 10, 20) },
+    cyber: { name: '🔮 Неон VIP', scene: 'cyber', mults: new Array(0.4, 0.8, 1.5, 3, 6, 12) },
+    crown: { name: '👑 Королевский Трон', scene: 'crown', mults: new Array(0.7, 1.5, 3, 6, 12, 30) },
+    gold: { name: '💰 Золото Империи', scene: 'volcano', mults: new Array(0.5, 1.2, 2.2, 4.5, 9, 22) }
+  };
+
+  const luxuryItems = new Array(
+    { ico: '🪙', title: 'Монеты' },
+    { ico: '💵', title: 'Пачка $' },
+    { ico: '⌚', title: 'Rolex' },
+    { ico: '💎', title: 'Бриллиант' },
+    { ico: '🏎️', title: 'Суперкар' },
+    { ico: '👑', title: 'Джекпот' }
+  );
+
+  const listEl = document.getElementById('boxesList');
+  Object.keys(boxes).forEach(k => {
+    if (k === 'graf') return;
+    const b = boxes[k];
+    listEl.innerHTML += '<div class="box-tile" onclick="openBox(\'' + k + '\')"><div class="box-thumb">' + getSceneSVG(b.scene) + '</div><div style="font-weight:900;font-size:14px;margin-top:8px;">' + b.name + '</div><div style="font-size:11px;color:#4ade80;margin-top:2px;">Ставка от $0.50</div></div>';
+  });
+
+  let curBox = null, boxBusy = false;
+  function openBox(k) {
+    curBox = k;
+    document.getElementById('modalTitle').innerText = boxes[k].name;
+    document.getElementById('modalScene').innerHTML = getSceneSVG(boxes[k].scene);
+    document.getElementById('modalRes').innerText = '';
+    document.getElementById('tapeTrack').innerHTML = '';
+    document.getElementById('boxModal').style.display = 'flex';
+  }
+  function closeBox() { if (!boxBusy) document.getElementById('boxModal').style.display = 'none'; }
+
+  function runBoxSpin() {
+    if (boxBusy || !curBox) return;
+    const bet = Number(document.getElementById('boxBetInput').value);
+    if (bet < 0.5 || bet > getBal()) { alert('Некорректная ставка или мало средств!'); return; }
+    setBal(getBal() - bet);
+    boxBusy = true;
+    document.getElementById('modalRes').innerText = 'Открываем сокровищницу...';
+
+    const b = boxes[curBox];
+    const track = document.getElementById('tapeTrack');
+    track.style.transition = 'none';
+    track.style.transform = 'translateX(0px)';
+    track.innerHTML = '';
+
+    const total = 32, winIdx = 26;
+    const winMultIdx = Math.floor(Math.random() * b.mults.length);
+    const winMult = b.mults.at(winMultIdx);
+    const prize = Math.round(bet * winMult * 100) / 100;
+
+    for (let i = 0; i < total; i++) {
+      const mIdx = (i === winIdx) ? winMultIdx : Math.floor(Math.random() * b.mults.length);
+      const m = b.mults.at(mIdx);
+      const item = luxuryItems.at(mIdx) || luxuryItems.at(0);
+      const val = Math.round(bet * m * 100) / 100;
+      track.innerHTML += '<div class="prize-card"><div style="font-size:32px;">' + item.ico + '</div><div style="font-size:10px;color:#cbd5e1;font-weight:700;">' + item.title + '</div><div style="font-size:12px;font-weight:900;color:#4ade80;">$' + val + '</div></div>';
+    }
+
+    let ticks = 0;
+    const tickIv = setInterval(() => {
+      ticks++;
+      sfx(460, 'triangle', 0.04, 0.16);
+      if (ticks > 24) clearInterval(tickIv);
+    }, 120);
+
+    setTimeout(() => {
+      const cardW = 120;
+      const center = document.getElementById('tapeWrap').offsetWidth / 2;
+      const offset = (winIdx * cardW) + (cardW / 2) - center;
+      track.style.transition = 'transform 3.2s cubic-bezier(0.12, 0.85, 0.18, 1)';
+      track.style.transform = 'translateX(-' + offset + 'px)';
+    }, 40);
+
+    setTimeout(() => {
+      setBal(getBal() + prize);
+      localStorage.setItem('bb_boxes', Number(localStorage.getItem('bb_boxes') || 0) + 1);
+      sfx(650, 'sine', 0.22, 0.25); setTimeout(() => sfx(920, 'sine', 0.35, 0.28), 130);
+      document.getElementById('modalRes').innerText = '🎉 Выпало: $' + prize.toLocaleString('en-US') + ' (x' + winMult + ')!';
+      boxBusy = false;
+    }, 3350);
+  }
+
+  setBal(getBal());
+  checkPromo();
+</script>
+</body>
+</html>
+
