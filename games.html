@@ -48,11 +48,7 @@
       width: 74px; height: 74px; border-radius: 14px;
       background: radial-gradient(circle, #ffd700, #ff2e93);
       display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-      animation: floatKnife 2.2s ease-in-out infinite alternate;
-    }
-    @keyframes floatKnife {
-      0% { transform: scale(0.94) rotate(-6deg); box-shadow: 0 0 10px #ffd700; }
-      100% { transform: scale(1.05) rotate(6deg); box-shadow: 0 0 22px #ff2e93; }
+      overflow: hidden; border: 2px solid #ffd700;
     }
 
     .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
@@ -131,17 +127,16 @@
   </style>
 </head>
 <body>
-<audio id="bgMusic" loop preload="auto" src="https://pixabay.com"></audio>
 <header>
   <div class="logo">RGReal <span>BELBET</span></div>
   <div class="bal-pill">💵 $<span id="balDisplay">0.00</span></div>
 </header>
+
 <main>
-    <!-- ПАРОДИЙНЫЙ LIVE-СТРИМ ВВЕРХУ СТРАНИЦЫ ИГР -->
   <div class="video-banner">
     <span class="rec-badge"><span class="rec-blink"></span>LIVE СТРИМ • ПАРОДИЯ</span>
     <div class="vid-flex">
-      <div class="vid-screen" style="overflow:hidden; padding:0; border:2px solid #ffd700;">
+      <div class="vid-screen">
         <img src="streamer.jpg" onerror="this.onerror=null; this.src='streamer.png';" style="width:100%; height:100%; object-fit:cover;" alt="Стример">
       </div>
       <div>
@@ -151,14 +146,12 @@
     </div>
   </div>
 
-  <!-- ВКЛАДКИ ИГР -->
   <div class="tabs">
     <button class="tab-btn active" onclick="openTab('crash', this)">🚀 Краш PRO</button>
     <button class="tab-btn" onclick="openTab('tower', this)">🏰 Башня</button>
     <button class="tab-btn" onclick="openTab('mines', this)">💣 Сапёр</button>
   </div>
 
-  <!-- 1. КРАШ PRO -->
   <div class="game-panel active" id="tab-crash">
     <div class="hist-row" id="histRow">
       <span class="h-pill">x2.45</span><span class="h-pill low">x1.12</span><span class="h-pill">x6.80</span>
@@ -183,7 +176,6 @@
     <div class="status-msg" id="cMsg"></div>
   </div>
 
-  <!-- 2. БАШНЯ -->
   <div class="game-panel" id="tab-tower">
     <p style="font-size:12px; color:#cbd5e1; text-align:center; margin-bottom:10px;">Поднимайся снизу вверх! На каждом этаже 2 алмаза и 1 бомба.</p>
     <div class="tower-grid" id="towerGrid"></div>
@@ -193,7 +185,6 @@
     <div class="status-msg" id="tMsg"></div>
   </div>
 
-  <!-- 3. САПЁР С ВЫБОРОМ КОЛИЧЕСТВА БОМБ -->
   <div class="game-panel" id="tab-mines">
     <p style="font-size:12px; color:#cbd5e1; text-align:center; margin-bottom:10px;">Выбери число мин: чем больше бомб, тем выше коэффициент за каждый алмаз!</p>
     <div class="mines-grid" id="minesGrid"></div>
@@ -224,15 +215,16 @@
   <a href="games.html" class="nav-link active"><span class="nav-ico">🚀</span>Игры</a>
 </nav>
 <script>
-  let actx = null, musicStarted = false;
+  var actx = null, musicStarted = false;
   function initAudio() {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
   }
-  function sfx(freq, type, dur, vol = 0.22) {
+  function sfx(freq, type, dur, vol) {
+    if (!vol) vol = 0.22;
     try {
       initAudio();
-      const o = actx.createOscillator(), g = actx.createGain();
+      var o = actx.createOscillator(), g = actx.createGain();
       o.type = type; o.frequency.setValueAtTime(freq, actx.currentTime);
       g.gain.setValueAtTime(vol, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
@@ -240,11 +232,10 @@
       o.start(); o.stop(actx.currentTime + dur);
     } catch (e) {}
   }
-
   function kickDrum() {
     try {
       initAudio();
-      const o = actx.createOscillator(), g = actx.createGain();
+      var o = actx.createOscillator(), g = actx.createGain();
       o.type = 'sine';
       o.frequency.setValueAtTime(140, actx.currentTime);
       o.frequency.exponentialRampToValueAtTime(38, actx.currentTime + 0.14);
@@ -254,15 +245,13 @@
       o.start(); o.stop(actx.currentTime + 0.16);
     } catch (e) {}
   }
-
-  function danceSynth(freq, dur, vol = 0.08) {
+  function danceSynth(freq, dur, vol) {
     try {
       initAudio();
-      const o = actx.createOscillator(), g = actx.createGain();
+      var o = actx.createOscillator(), g = actx.createGain();
       o.type = 'sawtooth';
-      const f = actx.createBiquadFilter();
-      f.type = 'lowpass';
-      f.frequency.setValueAtTime(1400, actx.currentTime);
+      var f = actx.createBiquadFilter();
+      f.type = 'lowpass'; f.frequency.setValueAtTime(1400, actx.currentTime);
       o.frequency.setValueAtTime(freq, actx.currentTime);
       g.gain.setValueAtTime(vol, actx.currentTime);
       g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
@@ -270,28 +259,22 @@
       o.start(); o.stop(actx.currentTime + dur);
     } catch (e) {}
   }
-
   function startCasinoMusic() {
     if (musicStarted) return;
     musicStarted = true;
-    const bassLine = new Array(110, 110, 146.8, 146.8, 130.8, 130.8, 164.8, 146.8);
-    const riff = new Array(440, 440, 440, 523.2, 587.3, 587.3, 523.2, 440, 392, 392, 440, 523.2, 440, 0, 440, 0);
-    let beat = 0;
-
-    setInterval(() => {
+    var bassLine = new Array(110, 110, 146.8, 146.8, 130.8, 130.8, 164.8, 146.8);
+    var riff = new Array(440, 440, 440, 523.2, 587.3, 587.3, 523.2, 440, 392, 392, 440, 523.2, 440, 0, 440, 0);
+    var beat = 0;
+    setInterval(function() {
       if (beat % 2 === 0) {
         kickDrum();
-        const bFreq = bassLine.at((beat / 2) % bassLine.length);
-        danceSynth(bFreq, 0.2, 0.09);
+        danceSynth(bassLine.slice((beat / 2) % bassLine.length).shift(), 0.2, 0.09);
       }
-      const note = riff.at(beat % riff.length);
-      if (note > 0) {
-        danceSynth(note, 0.16, 0.06);
-      }
+      var note = riff.slice(beat % riff.length).shift();
+      if (note > 0) danceSynth(note, 0.16, 0.06);
       beat++;
     }, 220);
   }
-
   document.addEventListener('click', startCasinoMusic);
   document.addEventListener('touchstart', startCasinoMusic);
 
@@ -306,130 +289,95 @@
   }
 
   function openTab(id, btn) {
-    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    var btns = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < btns.length; i++) btns.item(i).classList.remove('active');
     btn.classList.add('active');
-    document.querySelectorAll('.game-panel').forEach(p => p.classList.remove('active'));
+    var panels = document.querySelectorAll('.game-panel');
+    for (var j = 0; j < panels.length; j++) panels.item(j).classList.remove('active');
     document.getElementById('tab-' + id).classList.add('active');
     sfx(540, 'sine', 0.08, 0.15);
   }
 
-  let cRun = false, cCashed = false, cIv = null, cMult = 1, cCrash = 1, cBetVal = 0, cTick = 0;
-
+  var cRun = false, cCashed = false, cIv = null, cMult = 1, cCrash = 1, cBetVal = 0, cTick = 0;
   function handleCrash() {
-    if (!cRun) {
-      startCrash();
-    } else if (!cCashed) {
-      cashoutCrash();
-    }
+    if (!cRun) startCrash();
+    else if (!cCashed) cashoutCrash();
   }
-
   function startCrash() {
-    const btn = document.getElementById('cBtn'), mEl = document.getElementById('cMult');
-    const rocket = document.getElementById('cRocket'), msg = document.getElementById('cMsg');
-    const badge = document.getElementById('cCashedBadge');
-    const canvas = document.getElementById('cCanvas'), ctx = canvas.getContext('2d');
+    var btn = document.getElementById('cBtn'), mEl = document.getElementById('cMult');
+    var rocket = document.getElementById('cRocket'), msg = document.getElementById('cMsg');
+    var badge = document.getElementById('cCashedBadge');
+    var canvas = document.getElementById('cCanvas'), ctx = canvas.getContext('2d');
 
     cBetVal = Number(document.getElementById('cBet').value);
-    const auto = Number(document.getElementById('cAuto').value);
+    var auto = Number(document.getElementById('cAuto').value);
     if (cBetVal < 0.5 || cBetVal > getBal()) { alert('Некорректная ставка или мало средств! Пополни в Профиле.'); return; }
 
     setBal(getBal() - cBetVal);
     addStat();
     cMult = 1.00; cTick = 0; cCashed = false;
     cCrash = (Math.random() < 0.15) ? 1.06 : Number((1.3 + Math.random() * 6.5).toFixed(2));
-    cRun = true;
-    msg.innerText = '';
-    badge.style.display = 'none';
-    mEl.style.color = '#4ade80';
-    rocket.innerText = '🚀';
-    btn.className = 'btn btn-green';
+    cRun = true; msg.innerText = ''; badge.style.display = 'none';
+    mEl.style.color = '#4ade80'; rocket.innerText = '🚀'; btn.className = 'btn btn-green';
 
-    cIv = setInterval(() => {
+    cIv = setInterval(function() {
       cTick++;
       cMult = Number((cMult + 0.01 + (cMult - 1) * 0.025).toFixed(2));
       mEl.innerText = 'x' + cMult.toFixed(2);
-
       if (!cCashed) {
         btn.innerText = 'Забрать +$' + (cBetVal * cMult).toFixed(2);
-        if (auto >= 1.1 && cMult >= auto) {
-          cashoutCrash();
-        }
+        if (auto >= 1.1 && cMult >= auto) cashoutCrash();
       }
-
-      let p = Math.min(cTick / 90, 1);
-      let x = 20 + p * 355, y = 180 - Math.pow(p, 1.35) * 140;
-      rocket.style.left = x + 'px';
-      rocket.style.bottom = (215 - y - 15) + 'px';
-
+      var p = Math.min(cTick / 90, 1);
+      var x = 20 + p * 355, y = 180 - Math.pow(p, 1.35) * 140;
+      rocket.style.left = x + 'px'; rocket.style.bottom = (215 - y - 15) + 'px';
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.beginPath(); ctx.moveTo(20, 190);
       ctx.quadraticCurveTo(20 + (x - 20) * 0.5, 190, x + 10, y + 8);
-      ctx.strokeStyle = cCashed ? '#4ade80' : '#ffd700';
-      ctx.lineWidth = 4; ctx.stroke();
+      ctx.strokeStyle = cCashed ? '#4ade80' : '#ffd700'; ctx.lineWidth = 4; ctx.stroke();
 
       if (cMult >= cCrash) {
-        clearInterval(cIv);
-        cRun = false;
-        mEl.style.color = '#f87171';
-        rocket.innerText = '💥';
-        badge.style.display = 'none';
+        clearInterval(cIv); cRun = false;
+        mEl.style.color = '#f87171'; rocket.innerText = '💥'; badge.style.display = 'none';
         sfx(120, 'sawtooth', 0.4, 0.25);
-
-        if (!cCashed) {
-          msg.style.color = '#f87171';
-          msg.innerText = '💥 Взрыв на x' + cCrash.toFixed(2) + '! Ставка сгорела.';
-        } else {
-          msg.innerText += ' (Ракета долетела до x' + cCrash.toFixed(2) + ')';
-        }
-        btn.className = 'btn';
-        btn.innerText = '🚀 Запустить ракету';
-        pushHist(cCrash);
+        if (!cCashed) { msg.style.color = '#f87171'; msg.innerText = '💥 Взрыв на x' + cCrash.toFixed(2) + '! Ставка сгорела.'; }
+        else { msg.innerText += ' (Ракета долетела до x' + cCrash.toFixed(2) + ')'; }
+        btn.className = 'btn'; btn.innerText = '🚀 Запустить ракету';
+        var row = document.getElementById('histRow'), s = document.createElement('span');
+        s.className = 'h-pill' + (cCrash < 1.5 ? ' low' : ''); s.innerText = 'x' + cCrash.toFixed(2);
+        row.prepend(s);
       }
     }, 75);
   }
   function cashoutCrash() {
     if (cCashed) return;
     cCashed = true;
-    const win = Math.round(cBetVal * cMult * 100) / 100;
-    setBal(getBal() + win);
-    sfx(720, 'sine', 0.25, 0.28);
-
-    const badge = document.getElementById('cCashedBadge');
+    var win = Math.round(cBetVal * cMult * 100) / 100;
+    setBal(getBal() + win); sfx(720, 'sine', 0.25, 0.28);
+    var badge = document.getElementById('cCashedBadge');
     badge.innerText = '✅ Забрал +$' + win.toFixed(2) + ' на x' + cMult.toFixed(2) + '! Смотрим полёт...';
     badge.style.display = 'block';
-
-    const msg = document.getElementById('cMsg');
-    msg.style.color = '#4ade80';
-    msg.innerText = '✅ Выигрыш +$' + win.toFixed(2) + ' зачислен!';
-
-    const btn = document.getElementById('cBtn');
-    btn.className = 'btn btn-disabled';
-    btn.innerText = 'Ждём завершения полёта...';
+    document.getElementById('cMsg').style.color = '#4ade80';
+    document.getElementById('cMsg').innerText = '✅ Выигрыш +$' + win.toFixed(2) + ' зачислен!';
+    var btn = document.getElementById('cBtn');
+    btn.className = 'btn btn-disabled'; btn.innerText = 'Ждём завершения полёта...';
   }
 
-  function pushHist(v) {
-    const row = document.getElementById('histRow');
-    const s = document.createElement('span');
-    s.className = 'h-pill' + (v < 1.5 ? ' low' : '');
-    s.innerText = 'x' + v.toFixed(2);
-    row.prepend(s);
-  }
-
-  const tMults = new Array(1.4, 2.0, 3.0, 4.5, 7.0);
-  let tRun = false, tLvl = 0, tBetVal = 0, tBombs = new Array();
-
+  var tMults = new Array(1.4, 2.0, 3.0, 4.5, 7.0);
+  var tRun = false, tLvl = 0, tBetVal = 0, tBombs = new Array();
   function buildTower() {
-    const g = document.getElementById('towerGrid');
-    g.innerHTML = '';
-    for (let r = 0; r < 5; r++) {
-      const row = document.createElement('div');
-      row.className = 't-row';
-      for (let c = 0; c < 3; c++) {
-        const cell = document.createElement('div');
-        cell.className = 't-cell' + (tRun && r === tLvl ? ' now' : '');
-        cell.innerText = 'x' + tMults.at(r);
-        cell.onclick = () => tapTower(r, c, cell);
-        row.appendChild(cell);
+    var g = document.getElementById('towerGrid'); g.innerHTML = '';
+    for (var r = 0; r < 5; r++) {
+      var row = document.createElement('div'); row.className = 't-row';
+      var mVal = tMults.slice(r).shift();
+      for (var c = 0; c < 3; c++) {
+        (function(rr, cc) {
+          var cell = document.createElement('div');
+          cell.className = 't-cell' + (tRun && rr === tLvl ? ' now' : '');
+          cell.innerText = 'x' + mVal;
+          cell.onclick = function() { tapTower(rr, cc, cell); };
+          row.appendChild(cell);
+        })(r, c);
       }
       g.appendChild(row);
     }
@@ -437,130 +385,102 @@
   buildTower();
 
   function handleTower() {
-    const btn = document.getElementById('tBtn'), msg = document.getElementById('tMsg');
+    var btn = document.getElementById('tBtn'), msg = document.getElementById('tMsg');
     if (!tRun) {
       tBetVal = Number(document.getElementById('tBet').value);
       if (tBetVal < 0.5 || tBetVal > getBal()) { alert('Некорректная ставка или мало средств!'); return; }
       setBal(getBal() - tBetVal); addStat();
-      tRun = true; tLvl = 0; msg.innerText = '';
-      tBombs = new Array();
-      for (let i = 0; i < 5; i++) tBombs.push(Math.floor(Math.random() * 3));
+      tRun = true; tLvl = 0; msg.innerText = ''; tBombs = new Array();
+      for (var i = 0; i < 5; i++) tBombs.push(Math.floor(Math.random() * 3));
       btn.className = 'btn btn-green'; btn.innerText = 'Выбери клетку 1-го этажа';
       buildTower();
     } else if (tLvl > 0) {
-      const win = Math.round(tBetVal * tMults.at(tLvl - 1) * 100) / 100;
-      setBal(getBal() + win); tRun = false;
-      sfx(700, 'sine', 0.25, 0.25);
+      var win = Math.round(tBetVal * tMults.slice(tLvl - 1).shift() * 100) / 100;
+      setBal(getBal() + win); tRun = false; sfx(700, 'sine', 0.25, 0.25);
       msg.style.color = '#4ade80'; msg.innerText = '🎉 Забрал +$' + win.toFixed(2) + '!';
       btn.className = 'btn'; btn.innerText = '🏰 Начать восхождение';
     }
   }
-
   function tapTower(r, c, el) {
     if (!tRun || r !== tLvl) return;
-    if (c === tBombs.at(r)) {
-      el.classList.add('no'); el.innerText = '💣';
-      tRun = false; sfx(130, 'sawtooth', 0.35, 0.25);
-      document.getElementById('tMsg').style.color = '#f87171';
-      document.getElementById('tMsg').innerText = '💥 Бомба! Ставка сгорела.';
-      const btn = document.getElementById('tBtn');
-      btn.className = 'btn'; btn.innerText = '🏰 Начать восхождение';
+    if (c === tBombs.slice(r).shift()) {
+      el.classList.add('no'); el.innerText = '💣'; tRun = false; sfx(130, 'sawtooth', 0.35, 0.25);
+      document.getElementById('tMsg').style.color = '#f87171'; document.getElementById('tMsg').innerText = '💥 Бомба! Ставка сгорела.';
+      var btn = document.getElementById('tBtn'); btn.className = 'btn'; btn.innerText = '🏰 Начать восхождение';
     } else {
-      el.classList.add('ok'); el.innerText = '💎';
-      sfx(550 + r * 80, 'sine', 0.15, 0.22);
-      tLvl++;
-      if (tLvl === 5) {
-        handleTower();
-      } else {
-        document.querySelectorAll('.t-row').item(tLvl).querySelectorAll('.t-cell').forEach(x => x.classList.add('now'));
-        const cur = (tBetVal * tMults.at(tLvl - 1)).toFixed(2);
-        document.getElementById('tBtn').innerText = '💰 Забрать $' + cur;
+      el.classList.add('ok'); el.innerText = '💎'; sfx(550 + r * 80, 'sine', 0.15, 0.22); tLvl++;
+      if (tLvl === 5) handleTower();
+      else {
+        var nextCells = document.querySelectorAll('.t-row').item(tLvl).querySelectorAll('.t-cell');
+        for (var k = 0; k < nextCells.length; k++) nextCells.item(k).classList.add('now');
+        document.getElementById('tBtn').innerText = '💰 Забрать $' + (tBetVal * tMults.slice(tLvl - 1).shift()).toFixed(2);
       }
     }
   }
 
-  let mRun = false, mBetVal = 0, mBombs = new Array(), mCount = 0, mTotalBombs = 3;
-
+  var mRun = false, mBetVal = 0, mBombs = new Array(), mCount = 0, mTotalBombs = 3;
   function buildMines() {
-    const g = document.getElementById('minesGrid');
-    g.innerHTML = '';
-    for (let i = 0; i < 16; i++) {
-      const cell = document.createElement('div');
-      cell.className = 'm-cell'; cell.innerText = '❓';
-      cell.onclick = () => tapMine(i, cell);
-      g.appendChild(cell);
+    var g = document.getElementById('minesGrid'); g.innerHTML = '';
+    for (var i = 0; i < 16; i++) {
+      (function(idx) {
+        var cell = document.createElement('div'); cell.className = 'm-cell'; cell.innerText = '❓';
+        cell.onclick = function() { tapMine(idx, cell); };
+        g.appendChild(cell);
+      })(i);
     }
   }
   buildMines();
 
   function calcMineMult(opened, bombsCount) {
-    let mult = 1.0;
-    for (let k = 0; k < opened; k++) {
-      let safeLeft = (16 - bombsCount) - k;
-      let totalLeft = 16 - k;
+    var mult = 1.0;
+    for (var k = 0; k < opened; k++) {
+      var safeLeft = (16 - bombsCount) - k, totalLeft = 16 - k;
       if (safeLeft > 0) mult = mult * (totalLeft / safeLeft) * 0.96;
     }
     return Math.max(1.05, Math.round(mult * 100) / 100);
   }
-
   function handleMines() {
-    const btn = document.getElementById('mBtn'), msg = document.getElementById('mMsg');
+    var btn = document.getElementById('mBtn'), msg = document.getElementById('mMsg');
     if (!mRun) {
       mBetVal = Number(document.getElementById('mBet').value);
       mTotalBombs = Number(document.getElementById('mBombsCount').value);
       if (mBetVal < 0.5 || mBetVal > getBal()) { alert('Некорректная ставка или мало средств!'); return; }
       setBal(getBal() - mBetVal); addStat();
-      mRun = true; mCount = 0; msg.innerText = '';
-      mBombs = new Array();
+      mRun = true; mCount = 0; msg.innerText = ''; mBombs = new Array();
       while (mBombs.length < mTotalBombs) {
-        let r = Math.floor(Math.random() * 16);
-        if (!mBombs.includes(r)) mBombs.push(r);
+        var r = Math.floor(Math.random() * 16);
+        if (mBombs.indexOf(r) === -1) mBombs.push(r);
       }
-      buildMines();
-      btn.className = 'btn btn-green';
+      buildMines(); btn.className = 'btn btn-green';
       btn.innerText = 'Открой безопасную клетку (' + mTotalBombs + ' мин)';
     } else if (mCount > 0) {
-      const mult = calcMineMult(mCount, mTotalBombs);
-      const win = Math.round(mBetVal * mult * 100) / 100;
-      setBal(getBal() + win); mRun = false;
-      sfx(720, 'sine', 0.25, 0.28);
-      msg.style.color = '#4ade80';
-      msg.innerText = '💎 Забрал +$' + win.toFixed(2) + ' (x' + mult + ')!';
+      var mult = calcMineMult(mCount, mTotalBombs);
+      var win = Math.round(mBetVal * mult * 100) / 100;
+      setBal(getBal() + win); mRun = false; sfx(720, 'sine', 0.25, 0.28);
+      msg.style.color = '#4ade80'; msg.innerText = '💎 Забрал +$' + win.toFixed(2) + ' (x' + mult + ')!';
       btn.className = 'btn'; btn.innerText = '💣 Начать игру';
     }
   }
-
   function tapMine(i, el) {
     if (!mRun || el.classList.contains('ok')) return;
-    if (mBombs.includes(i)) {
-      el.classList.add('no'); el.innerText = '💥';
-      mRun = false; sfx(120, 'sawtooth', 0.4, 0.28);
-      document.querySelectorAll('.m-cell').forEach((cell, idx) => {
-        if (mBombs.includes(idx) && idx !== i) {
-          cell.style.opacity = '0.6';
-          cell.innerText = '💣';
-        }
-      });
-      document.getElementById('mMsg').style.color = '#f87171';
-      document.getElementById('mMsg').innerText = '💣 Мина! Попробуй ещё раз.';
-      const btn = document.getElementById('mBtn');
-      btn.className = 'btn'; btn.innerText = '💣 Начать игру';
-    } else {
-      el.classList.add('ok'); el.innerText = '💎';
-      mCount++;
-      sfx(520 + mCount * 55, 'sine', 0.15, 0.22);
-      const mult = calcMineMult(mCount, mTotalBombs);
-      const win = (mBetVal * mult).toFixed(2);
-      if (mCount >= (16 - mTotalBombs)) {
-        handleMines();
-      } else {
-        document.getElementById('mBtn').innerText = '💰 Забрать $' + win + ' (x' + mult + ')';
+    if (mBombs.indexOf(i) !== -1) {
+      el.classList.add('no'); el.innerText = '💥'; mRun = false; sfx(120, 'sawtooth', 0.4, 0.28);
+      var cells = document.querySelectorAll('.m-cell');
+      for (var c = 0; c < cells.length; c++) {
+        if (mBombs.indexOf(c) !== -1 && c !== i) { cells.item(c).style.opacity = '0.6'; cells.item(c).innerText = '💣'; }
       }
+      document.getElementById('mMsg').style.color = '#f87171'; document.getElementById('mMsg').innerText = '💣 Мина! Попробуй ещё раз.';
+      var btn = document.getElementById('mBtn'); btn.className = 'btn'; btn.innerText = '💣 Начать игру';
+    } else {
+      el.classList.add('ok'); el.innerText = '💎'; mCount++; sfx(520 + mCount * 55, 'sine', 0.15, 0.22);
+      var mult = calcMineMult(mCount, mTotalBombs);
+      if (mCount >= (16 - mTotalBombs)) handleMines();
+      else document.getElementById('mBtn').innerText = '💰 Забрать $' + (mBetVal * mult).toFixed(2) + ' (x' + mult + ')';
     }
   }
-
   setBal(getBal());
 </script>
 </body>
 </html>
+
 
