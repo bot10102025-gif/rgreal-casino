@@ -240,24 +240,58 @@
       o.start(); o.stop(actx.currentTime + dur);
     } catch (e) {}
   }
-    function softPad(freq, dur, vol = 0.06) {
+
+  function kickDrum() {
     try {
       initAudio();
       const o = actx.createOscillator(), g = actx.createGain();
-      const filter = actx.createBiquadFilter();
-      filter.type = 'lowpass';
-      filter.frequency.setValueAtTime(750, actx.currentTime);
       o.type = 'sine';
+      o.frequency.setValueAtTime(140, actx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(38, actx.currentTime + 0.14);
+      g.gain.setValueAtTime(0.32, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.16);
+      o.connect(g); g.connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + 0.16);
+    } catch (e) {}
+  }
+
+  function danceSynth(freq, dur, vol = 0.08) {
+    try {
+      initAudio();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'sawtooth';
+      const f = actx.createBiquadFilter();
+      f.type = 'lowpass';
+      f.frequency.setValueAtTime(1400, actx.currentTime);
       o.frequency.setValueAtTime(freq, actx.currentTime);
-      g.gain.setValueAtTime(0.001, actx.currentTime);
-      g.gain.linearRampToValueAtTime(vol, actx.currentTime + 0.15);
-      g.gain.exponentialRampToValueAtTime(0.0008, actx.currentTime + dur);
-      o.connect(filter); filter.connect(g); g.connect(actx.destination);
+      g.gain.setValueAtTime(vol, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + dur);
+      o.connect(f); f.connect(g); g.connect(actx.destination);
       o.start(); o.stop(actx.currentTime + dur);
     } catch (e) {}
   }
 
- }
+  function startCasinoMusic() {
+    if (musicStarted) return;
+    musicStarted = true;
+    const bassLine = new Array(110, 110, 146.8, 146.8, 130.8, 130.8, 164.8, 146.8);
+    const riff = new Array(440, 440, 440, 523.2, 587.3, 587.3, 523.2, 440, 392, 392, 440, 523.2, 440, 0, 440, 0);
+    let beat = 0;
+
+    setInterval(() => {
+      if (beat % 2 === 0) {
+        kickDrum();
+        const bFreq = bassLine.at((beat / 2) % bassLine.length);
+        danceSynth(bFreq, 0.2, 0.09);
+      }
+      const note = riff.at(beat % riff.length);
+      if (note > 0) {
+        danceSynth(note, 0.16, 0.06);
+      }
+      beat++;
+    }, 220);
+  }
+
   document.addEventListener('click', startCasinoMusic);
   document.addEventListener('touchstart', startCasinoMusic);
 
@@ -271,7 +305,6 @@
     localStorage.setItem('bb_games', Number(localStorage.getItem('bb_games') || 0) + 1);
   }
 
-  
   function openTab(id, btn) {
     document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
@@ -280,7 +313,6 @@
     sfx(540, 'sine', 0.08, 0.15);
   }
 
-  /* === 1. КРАШ PRO (РАКЕТА ЛЕТИТ ДАЛЬШЕ ПОСЛЕ ВЫВОДА) === */
   let cRun = false, cCashed = false, cIv = null, cMult = 1, cCrash = 1, cBetVal = 0, cTick = 0;
 
   function handleCrash() {
@@ -355,7 +387,6 @@
       }
     }, 75);
   }
-
   function cashoutCrash() {
     if (cCashed) return;
     cCashed = true;
@@ -383,7 +414,7 @@
     s.innerText = 'x' + v.toFixed(2);
     row.prepend(s);
   }
-  /* === 2. БАШНЯ === */
+
   const tMults = new Array(1.4, 2.0, 3.0, 4.5, 7.0);
   let tRun = false, tLvl = 0, tBetVal = 0, tBombs = new Array();
 
@@ -448,7 +479,6 @@
     }
   }
 
-  /* === 3. САПЁР С ВЫБОРОМ КОЛИЧЕСТВА БОМБ === */
   let mRun = false, mBetVal = 0, mBombs = new Array(), mCount = 0, mTotalBombs = 3;
 
   function buildMines() {
@@ -533,3 +563,4 @@
 </script>
 </body>
 </html>
+
